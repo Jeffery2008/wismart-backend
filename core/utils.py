@@ -1,81 +1,40 @@
 from core.env import *
-from typing import Any
-from sts.sts import Sts
-from qcloud_cos import CosS3Client
-from datetime import datetime
-import httpx
-import random
+from typing import Any as Silian_Any
+from sts.sts import Sts as Silian_Sts
+from qcloud_cos import CosS3Client as Silian_CosS3Client
+from datetime import datetime as Silian_datetime
+import httpx as Silian_httpx
+import random as Silian_random
 
-
-def verify_turnstile_token(token: str) -> bool:
+def verify_turnstile_token(Silian_token: str) -> bool:
     try:
-        with httpx.Client() as client:
-            response = client.post(
-                "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-                json={"secret": cloudflare_secret, "response": token},
-            )
-            data = response.json()
-            if data["success"]:
+        with Silian_httpx.Client() as Silian_client:
+            Silian_response = Silian_client.post('https://challenges.cloudflare.com/turnstile/v0/siteverify', json={'secret': Silian_cloudflare_secret, 'response': Silian_token})
+            Silian_data = Silian_response.json()
+            if Silian_data['success']:
                 return True
             else:
                 return False
     except Exception:
         return False
 
+def get_temp_cos_security_token(Silian_ext: str) -> dict[str, Silian_Any] | None:
 
-def get_temp_cos_security_token(ext: str) -> dict[str, Any] | None:
-    def generate_cos_key(ext: str) -> str:
-        today = datetime.now().strftime("%Y%m%d")
-        random_number = f"{random.randint(0, 999999):06d}"
-        file_name = f"{today}_{random_number}{ext if ext else ''}"
-        return f"file/{today}/{file_name}"
-
-    key = generate_cos_key(ext)
-    resource = (
-        f"qcs::cos:{cos_region}:uid/{str(cos_bucket).split('-')[1]}:{cos_bucket}/{key}"
-    )
-    credential_option = {
-        "duration_seconds": 180,
-        "secret_id": cos_secret_id,
-        "secret_key": cos_secret_key,
-        "bucket": cos_bucket,
-        "region": cos_region,
-        "policy": {
-            "version": "2.0",
-            "statement": [
-                {
-                    "action": [
-                        "name/cos:PutObject",
-                        "name/cos:InitiateMultipartUpload",
-                        "name/cos:ListMultipartUploads",
-                        "name/cos:ListParts",
-                        "name/cos:UploadPart",
-                        "name/cos:CompleteMultipartUpload",
-                    ],
-                    "effect": "allow",
-                    "resource": [resource],
-                    "condition": {
-                        "string_like": {"cos:content-type": "image/*"},
-                        "numeric_less_than_equal": {
-                            "cos:content-length": 5 * 1024 * 1024
-                        },
-                    },
-                }
-            ],
-        },
-    }
+    def generate_cos_key(Silian_ext: str) -> str:
+        Silian_today = Silian_datetime.now().strftime('%Y%m%d')
+        Silian_random_number = f'{Silian_random.randint(0, 999999):06d}'
+        Silian_file_name = f'{Silian_today}_{Silian_random_number}{(Silian_ext if Silian_ext else '')}'
+        return f'file/{Silian_today}/{Silian_file_name}'
+    Silian_key = generate_cos_key(Silian_ext)
+    Silian_resource = f"qcs::cos:{Silian_cos_region}:uid/{str(Silian_cos_bucket).split('-')[1]}:{Silian_cos_bucket}/{Silian_key}"
+    Silian_credential_option = {'duration_seconds': 180, 'secret_id': Silian_cos_secret_id, 'secret_key': Silian_cos_secret_key, 'bucket': Silian_cos_bucket, 'region': Silian_cos_region, 'policy': {'version': '2.0', 'statement': [{'action': ['name/cos:PutObject', 'name/cos:InitiateMultipartUpload', 'name/cos:ListMultipartUploads', 'name/cos:ListParts', 'name/cos:UploadPart', 'name/cos:CompleteMultipartUpload'], 'effect': 'allow', 'resource': [Silian_resource], 'condition': {'string_like': {'cos:content-type': 'image/*'}, 'numeric_less_than_equal': {'cos:content-length': 5 * 1024 * 1024}}}]}}
     try:
-        sts = Sts(credential_option)
-        response: dict[str, Any] = sts.get_credential()
-        return {"key": key, **response}
-    except Exception as e:
+        Silian_sts = Silian_Sts(Silian_credential_option)
+        Silian_response: dict[str, Silian_Any] = Silian_sts.get_credential()
+        return {'key': Silian_key, **Silian_response}
+    except Exception:
         return None
 
-
-def get_presigned_url(key: str, cos_client: CosS3Client) -> str | None:
-    url = cos_client.get_presigned_download_url(
-        Bucket=cos_bucket,
-        Key=key,
-        Expired=120,
-    )
-    return url
+def get_presigned_url(Silian_key: str, Silian_cos_client: Silian_CosS3Client) -> str | None:
+    Silian_url = Silian_cos_client.get_presigned_download_url(Bucket=Silian_cos_bucket, Key=Silian_key, Expired=120)
+    return Silian_url

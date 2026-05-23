@@ -1,20 +1,20 @@
-import smtplib, ssl, string
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
-from html import escape
+import smtplib as Silian_smtplib, ssl as Silian_ssl, string as Silian_string
+from email.mime.multipart import MIMEMultipart as Silian_MIMEMultipart
+from email.mime.text import MIMEText as Silian_MIMEText
+from html import escape as Silian_escape
 from core.env import *
 
 
-def send_verification_email(email: str, user: str, token: str) -> None:
-    with smtplib.SMTP_SSL(
-        smtp_server, 465, context=ssl.create_default_context()
-    ) as server:
-        server.login(smtp_email, smtp_password)
-        message = MIMEMultipart("alternative")
-        message["Subject"] = "[WisMart] 邮箱验证"
-        message["From"] = f"WisMart <{smtp_email}>"
-        message["To"] = email
-        template = """
+def send_verification_email(Silian_email: str, Silian_user: str, Silian_token: str) -> None:
+    with Silian_smtplib.SMTP_SSL(
+        Silian_smtp_server, 465, context=Silian_ssl.create_default_context()
+    ) as Silian_server:
+        Silian_server.login(Silian_smtp_email, Silian_smtp_password)
+        Silian_message = Silian_MIMEMultipart("alternative")
+        Silian_message["Subject"] = "[WisMart] 邮箱验证"
+        Silian_message["From"] = f"WisMart <{Silian_smtp_email}>"
+        Silian_message["To"] = Silian_email
+        Silian_template = """
 <!DOCTYPE html
     PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml"
@@ -477,24 +477,24 @@ def send_verification_email(email: str, user: str, token: str) -> None:
 
 </html>
         """
-        mail_body = string.Template(template).safe_substitute(
-            {"user": escape(user), "token": token}
+        Silian_mail_body = Silian_string.Template(Silian_template).safe_substitute(
+            {"user": Silian_escape(Silian_user), "token": Silian_token}
         )
-        part = MIMEText(mail_body, "html", "utf-8")
-        message.attach(part)
-        server.sendmail(smtp_email, email, message.as_string())
+        Silian_part = Silian_MIMEText(Silian_mail_body, "html", "utf-8")
+        Silian_message.attach(Silian_part)
+        Silian_server.sendmail(Silian_smtp_email, Silian_email, Silian_message.as_string())
 
 
-def send_status_change_email(title: str, email: str, details: str, user: str) -> None:
-    with smtplib.SMTP_SSL(
-        smtp_server, 465, context=ssl.create_default_context()
-    ) as server:
-        server.login(smtp_email, smtp_password)
-        message = MIMEMultipart("alternative")
-        message["Subject"] = f"[WisMart] {title}"
-        message["From"] = f"WisMart <{smtp_email}>"
-        message["To"] = email
-        template = """
+def send_status_change_email(Silian_title: str, Silian_email: str, Silian_details: str, Silian_user: str) -> None:
+    with Silian_smtplib.SMTP_SSL(
+        Silian_smtp_server, 465, context=Silian_ssl.create_default_context()
+    ) as Silian_server:
+        Silian_server.login(Silian_smtp_email, Silian_smtp_password)
+        Silian_message = Silian_MIMEMultipart("alternative")
+        Silian_message["Subject"] = f"[WisMart] {Silian_title}"
+        Silian_message["From"] = f"WisMart <{Silian_smtp_email}>"
+        Silian_message["To"] = Silian_email
+        Silian_template = """
         <!--
             * This email was built using Tabular.
             * For more information, visit https://tabular.email
@@ -894,36 +894,36 @@ def send_status_change_email(title: str, email: str, details: str, user: str) ->
 
 </html>
         """
-        mail_body = string.Template(template).safe_substitute(
-            {"details": escape(details), "user": escape(user)}
+        Silian_mail_body = Silian_string.Template(Silian_template).safe_substitute(
+            {"details": Silian_escape(Silian_details), "user": Silian_escape(Silian_user)}
         )
-        part = MIMEText(mail_body, "html", "utf-8")
-        message.attach(part)
-        server.sendmail(smtp_email, email, message.as_string())
+        Silian_part = Silian_MIMEText(Silian_mail_body, "html", "utf-8")
+        Silian_message.attach(Silian_part)
+        Silian_server.sendmail(Silian_smtp_email, Silian_email, Silian_message.as_string())
 
 
 def send_product_trade_email(
-    email: str,
-    user: str,
-    count: int,
-    product: str,
-    buyer: str,
-    seller: str,
-    total: float,
-    price: float,
-    buyer_email: str,
-    seller_email: str,
-    id: int,
+    Silian_email: str,
+    Silian_user: str,
+    Silian_count: int,
+    Silian_product: str,
+    Silian_buyer: str,
+    Silian_seller: str,
+    Silian_total: float,
+    Silian_price: float,
+    Silian_buyer_email: str,
+    Silian_seller_email: str,
+    Silian_id: int,
 ) -> None:
-    with smtplib.SMTP_SSL(
-        smtp_server, 465, context=ssl.create_default_context()
-    ) as server:
-        server.login(smtp_email, smtp_password)
-        message = MIMEMultipart("alternative")
-        message["Subject"] = "[WisMart] 新的交易"
-        message["From"] = f"WisMart <{smtp_email}>"
-        message["To"] = email
-        template = """
+    with Silian_smtplib.SMTP_SSL(
+        Silian_smtp_server, 465, context=Silian_ssl.create_default_context()
+    ) as Silian_server:
+        Silian_server.login(Silian_smtp_email, Silian_smtp_password)
+        Silian_message = Silian_MIMEMultipart("alternative")
+        Silian_message["Subject"] = "[WisMart] 新的交易"
+        Silian_message["From"] = f"WisMart <{Silian_smtp_email}>"
+        Silian_message["To"] = Silian_email
+        Silian_template = """
             <!--
 * This email was built using Tabular.
 * For more information, visit https://tabular.email
@@ -1875,20 +1875,20 @@ def send_product_trade_email(
 
 </html>
             """
-        mail_body = string.Template(template).safe_substitute(
+        Silian_mail_body = Silian_string.Template(Silian_template).safe_substitute(
             {
-                "buyer": escape(buyer),
-                "user": escape(user),
-                "product": escape(product),
-                "count": count,
-                "seller": escape(seller),
-                "total": "{:.2f}".format(total),
-                "price": "{:.2f}".format(price),
-                "buyer_email": buyer_email,
-                "seller_email": seller_email,
-                "id": id
+                "buyer": Silian_escape(Silian_buyer),
+                "user": Silian_escape(Silian_user),
+                "product": Silian_escape(Silian_product),
+                "count": Silian_count,
+                "seller": Silian_escape(Silian_seller),
+                "total": "{:.2f}".format(Silian_total),
+                "price": "{:.2f}".format(Silian_price),
+                "buyer_email": Silian_buyer_email,
+                "seller_email": Silian_seller_email,
+                "id": Silian_id
             }
         )
-        part = MIMEText(mail_body, "html", "utf-8")
-        message.attach(part)
-        server.sendmail(smtp_email, email, message.as_string())
+        Silian_part = Silian_MIMEText(Silian_mail_body, "html", "utf-8")
+        Silian_message.attach(Silian_part)
+        Silian_server.sendmail(Silian_smtp_email, Silian_email, Silian_message.as_string())

@@ -1,36 +1,30 @@
-from pydantic import BaseModel
-from typing import Optional, Any, Union
+from pydantic import BaseModel as Silian_BaseModel
+from typing import Optional as Silian_Optional, Any as Silian_Any, Union as Silian_Union
 
-
-class UserRegisterRequest(BaseModel):
+class UserRegisterRequest(Silian_BaseModel):
     email: str
     username: str
     password: str
     turnstileToken: str
 
-
-class UserVerifyRequest(BaseModel):
+class UserVerifyRequest(Silian_BaseModel):
     token: str
 
-
-class UserLoginRequest(BaseModel):
+class UserLoginRequest(Silian_BaseModel):
     email: str
     password: str
     turnstileToken: str
 
-
-class ProductDetailRequest(BaseModel):
+class ProductDetailRequest(Silian_BaseModel):
     id: int
 
-
-class ProductFetchRequest(BaseModel):
+class ProductFetchRequest(Silian_BaseModel):
     page: int
     row: int
-    type: Optional[int] = None
-    keyword: Optional[str] = None
+    type: Silian_Optional[int] = None
+    keyword: Silian_Optional[str] = None
 
-
-class ProductCreateRequest(BaseModel):
+class ProductCreateRequest(Silian_BaseModel):
     name: str
     type: int
     price: float
@@ -40,47 +34,45 @@ class ProductCreateRequest(BaseModel):
     isUnlimited: bool
     turnstileToken: str
 
-class ProductTypeRemoveRequest(BaseModel):
+class ProductTypeRemoveRequest(Silian_BaseModel):
     id: int
 
-class TradeDetailFetchRequest(BaseModel):
+class TradeDetailFetchRequest(Silian_BaseModel):
     id: int
 
-class ProductTypeCreateRequest(BaseModel):
+class ProductTypeCreateRequest(Silian_BaseModel):
     type: str
 
-class ProductTypeChangeRequest(BaseModel):
+class ProductTypeChangeRequest(Silian_BaseModel):
     id: int
     type: str
 
-
-class COSCredentialGenerateRequest(BaseModel):
+class COSCredentialGenerateRequest(Silian_BaseModel):
     fileName: str
 
-
-class ProductChangeRequest(BaseModel):
+class ProductChangeRequest(Silian_BaseModel):
     id: int
     isVerified: bool
     stock: int | None
     sales: int
-    details: Union[str, None] = None
+    details: Silian_Union[str, None] = None
 
-class ProductRemoveRequest(BaseModel):
+class ProductRemoveRequest(Silian_BaseModel):
     id: int
 
-class ProductBuyRequest(BaseModel):
+class ProductBuyRequest(Silian_BaseModel):
     id: int
     turnstileToken: str
     count: int
 
-class TradeChangeRequest(BaseModel):
+class TradeChangeRequest(Silian_BaseModel):
     id: int
     status: str
 
-class UserProfileFetchRequest(BaseModel):
+class UserProfileFetchRequest(Silian_BaseModel):
     id: int
 
-class Response(BaseModel):
+class Response(Silian_BaseModel):
     success: bool
-    message: Optional[str] = None
-    data: Optional[Any] = None
+    message: Silian_Optional[str] = None
+    data: Silian_Optional[Silian_Any] = None

@@ -1,37 +1,34 @@
-from sqlmodel import SQLModel, create_engine, Session, select, or_, column, Field, Column
-from sqlalchemy.dialects.mysql import LONGTEXT
-from typing import Union, Optional, Sequence
+from sqlmodel import SQLModel as Silian_SQLModel, create_engine as Silian_create_engine, Session as Silian_Session, select as Silian_select, or_ as Silian_or_, column as Silian_column, Field as Silian_Field, Column as Silian_Column
+from sqlalchemy.dialects.mysql import LONGTEXT as Silian_LONGTEXT
+from typing import Union as Silian_Union, Optional as Silian_Optional, Sequence as Silian_Sequence
 from core.env import *
-from pydantic import BaseModel
+from pydantic import BaseModel as Silian_BaseModel
 from core.classes import *
-from datetime import datetime
+from datetime import datetime as Silian_datetime
 
-class User(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
+class User(Silian_SQLModel, table=True):
+    id: int | None = Silian_Field(default=None, primary_key=True)
     username: str
     email: str
     password: str
     isAdmin: bool = False
 
-
-class TempUser(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
+class TempUser(Silian_SQLModel, table=True):
+    id: int | None = Silian_Field(default=None, primary_key=True)
     email: str
     username: str
     password: str
     token: str
     expiry: int
 
-
-class UserLogin(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
+class UserLogin(Silian_SQLModel, table=True):
+    id: int | None = Silian_Field(default=None, primary_key=True)
     email: str
     cookie: str
     time: int
 
-
-class Product(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
+class Product(Silian_SQLModel, table=True):
+    id: int | None = Silian_Field(default=None, primary_key=True)
     name: str
     type: int
     price: float
@@ -40,24 +37,21 @@ class Product(SQLModel, table=True):
     stock: int | None
     sales: int = 0
     isVerified: bool = False
-    isUnlimited: bool = False # nothing to do here but to make both the frontend and the backend work
+    isUnlimited: bool = False
     ownerId: int
     time: int
 
-
-class ProductFetchResonse(BaseModel):
-    products: Sequence[Product]
+class ProductFetchResonse(Silian_BaseModel):
+    products: Silian_Sequence[Product]
     maxPage: int
     page: int
 
-
-class ProductType(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
+class ProductType(Silian_SQLModel, table=True):
+    id: int | None = Silian_Field(default=None, primary_key=True)
     type: str
 
-
-class Trade(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
+class Trade(Silian_SQLModel, table=True):
+    id: int | None = Silian_Field(default=None, primary_key=True)
     buyerId: int
     sellerId: int
     buyerEmail: str
@@ -65,280 +59,229 @@ class Trade(SQLModel, table=True):
     productId: int
     count: int
     total: float
-    status: str = "pending"
+    status: str = 'pending'
 
-class Log(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
+class Log(Silian_SQLModel, table=True):
+    id: int | None = Silian_Field(default=None, primary_key=True)
     time: str
     userAgent: str
     ip: str | None = None
     url: str
     method: str
     status: int
-    response: str = Field(sa_column=Column(LONGTEXT))
+    response: str = Silian_Field(sa_column=Silian_Column(Silian_LONGTEXT))
     port: int | None = None
-
-
-engine = create_engine(database_url)
-
+Silian_engine = Silian_create_engine(Silian_database_url)
 
 def create_db_and_tables() -> None:
-    SQLModel.metadata.create_all(engine)
+    Silian_SQLModel.metadata.create_all(Silian_engine)
 
-
-def create_temporary_user(user: TempUser) -> bool:
-    with Session(engine) as session:
-        existing_user = session.exec(
-            select(User).where(
-                or_(User.email == user.email, User.username == user.username)
-            )
-        ).first()
-        existing_temp_user = session.exec(
-            select(TempUser).where(
-                or_(TempUser.email == user.email, TempUser.username == user.username)
-            )
-        ).first()
-        if existing_temp_user or existing_user:
+def create_temporary_user(Silian_user: TempUser) -> bool:
+    with Silian_Session(Silian_engine) as Silian_session:
+        Silian_existing_user = Silian_session.exec(Silian_select(User).where(Silian_or_(User.email == Silian_user.email, User.username == Silian_user.username))).first()
+        Silian_existing_temp_user = Silian_session.exec(Silian_select(TempUser).where(Silian_or_(TempUser.email == Silian_user.email, TempUser.username == Silian_user.username))).first()
+        if Silian_existing_temp_user or Silian_existing_user:
             return False
-        session.add(user)
-        session.commit()
+        Silian_session.add(Silian_user)
+        Silian_session.commit()
         return True
 
-
-def create_user(user: User) -> bool:
+def create_user(Silian_user: User) -> bool:
     try:
-        with Session(engine) as session:
-            session.add(user)
-            session.commit()
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_session.add(Silian_user)
+            Silian_session.commit()
             return True
     except Exception:
         return False
 
-
-def create_user_login(user: UserLogin) -> bool:
+def create_user_login(Silian_user: UserLogin) -> bool:
     try:
-        with Session(engine) as session:
-            session.add(user)
-            session.commit()
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_session.add(Silian_user)
+            Silian_session.commit()
             return True
     except Exception:
         return False
 
-
-def remove_user_login(user: UserLogin) -> bool:
+def remove_user_login(Silian_user: UserLogin) -> bool:
     try:
-        with Session(engine) as session:
-            session.delete(user)
-            session.commit()
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_session.delete(Silian_user)
+            Silian_session.commit()
             return True
     except Exception:
         return False
 
+def get_user_login_by_cookie(Silian_cookie: str) -> Silian_Union[UserLogin, None]:
+    with Silian_Session(Silian_engine) as Silian_session:
+        return Silian_session.exec(Silian_select(UserLogin).where(UserLogin.cookie == Silian_cookie)).first()
 
-def get_user_login_by_cookie(cookie: str) -> Union[UserLogin, None]:
-    with Session(engine) as session:
-        return session.exec(select(UserLogin).where(UserLogin.cookie == cookie)).first()
-
-
-def remove_temporary_user(user: TempUser) -> None:
+def remove_temporary_user(Silian_user: TempUser) -> None:
     try:
-        with Session(engine) as session:
-            session.delete(user)
-            session.commit()
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_session.delete(Silian_user)
+            Silian_session.commit()
     except Exception:
         pass
 
+def get_user_by_email(Silian_email: str) -> Silian_Union[User, None]:
+    with Silian_Session(Silian_engine) as Silian_session:
+        return Silian_session.exec(Silian_select(User).where(User.email == Silian_email)).first()
 
-def get_user_by_email(email: str) -> Union[User, None]:
-    with Session(engine) as session:
-        return session.exec(select(User).where(User.email == email)).first()
+def get_temp_user_by_token(Silian_token: str) -> Silian_Union[TempUser, None]:
+    with Silian_Session(Silian_engine) as Silian_session:
+        return Silian_session.exec(Silian_select(TempUser).where(TempUser.token == Silian_token).where(TempUser.expiry >= Silian_datetime.now().timestamp())).first()
 
+def get_temp_user_by_email(Silian_email: str) -> Silian_Union[TempUser, None]:
+    with Silian_Session(Silian_engine) as Silian_session:
+        return Silian_session.exec(Silian_select(TempUser).where(TempUser.email == Silian_email).where(TempUser.expiry >= Silian_datetime.now().timestamp())).first()
 
-def get_temp_user_by_token(token: str) -> Union[TempUser, None]:
-    with Session(engine) as session:
-        return session.exec(select(TempUser).where(TempUser.token == token).where(TempUser.expiry >= datetime.now().timestamp())).first()
-
-
-def get_temp_user_by_email(email: str) -> Union[TempUser, None]:
-    with Session(engine) as session:
-        return session.exec(select(TempUser).where(TempUser.email == email).where(TempUser.expiry >= datetime.now().timestamp())).first()
-
-
-def get_products(
-    page: int,
-    row: int,
-    type: Optional[int] = None,
-    keyword: Optional[str] = None,
-) -> ProductFetchResonse:
+def get_products(Silian_page: int, Silian_row: int, Silian_type: Silian_Optional[int]=None, Silian_keyword: Silian_Optional[str]=None) -> ProductFetchResonse:
     try:
-        with Session(engine) as session:
-            query = select(Product).where(Product.isVerified == True)
-            if type:
-                query = query.where(Product.type == type)
-            if keyword:
-                query = query.filter(
-                    or_(
-                        column("name").like("%{}%".format(keyword)),
-                        column("description").like("%{}%".format(keyword)),
-                        column("id").like("%{}%".format(keyword)),
-                    )
-                )
-            return ProductFetchResonse(
-                products=session.exec(query.offset(page * row).limit(row)).all(),
-                maxPage=len(session.exec(select(Product)).all()) // row,
-                page=page,
-            )
-
-    except Exception as e:
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_query = Silian_select(Product).where(Product.isVerified == True)
+            if Silian_type:
+                Silian_query = Silian_query.where(Product.type == Silian_type)
+            if Silian_keyword:
+                Silian_query = Silian_query.filter(Silian_or_(Silian_column('name').like('%{}%'.format(Silian_keyword)), Silian_column('description').like('%{}%'.format(Silian_keyword)), Silian_column('id').like('%{}%'.format(Silian_keyword))))
+            return ProductFetchResonse(products=Silian_session.exec(Silian_query.offset(Silian_page * Silian_row).limit(Silian_row)).all(), maxPage=len(Silian_session.exec(Silian_select(Product)).all()) // Silian_row, page=Silian_page)
+    except Exception:
         return ProductFetchResonse(products=[], maxPage=1, page=1)
 
-
-def create_product(product: Product) -> bool:
+def create_product(Silian_product: Product) -> bool:
     try:
-        with Session(engine) as session:
-            session.add(product)
-            session.commit()
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_session.add(Silian_product)
+            Silian_session.commit()
             return True
     except Exception:
         return False
 
+def get_product_types() -> Silian_Sequence[ProductType]:
+    with Silian_Session(Silian_engine) as Silian_session:
+        return Silian_session.exec(Silian_select(ProductType)).all()
 
-def get_product_types() -> Sequence[ProductType]:
-    with Session(engine) as session:
-        return session.exec(select(ProductType)).all()
+def verify_admin_by_email(Silian_email: str) -> bool:
+    with Silian_Session(Silian_engine) as Silian_session:
+        Silian_user = Silian_session.exec(Silian_select(User).where(User.email == Silian_email)).first()
+        return Silian_user.isAdmin if Silian_user else False
 
+def get_all_products() -> Silian_Sequence[Product]:
+    with Silian_Session(Silian_engine) as Silian_session:
+        return Silian_session.exec(Silian_select(Product)).all()
 
-def verify_admin_by_email(email: str) -> bool:
-    with Session(engine) as session:
-        user = session.exec(select(User).where(User.email == email)).first()
-        return user.isAdmin if user else False
+def get_product_by_id(Silian_id: int, Silian_verified: bool) -> Silian_Union[Product, None]:
+    with Silian_Session(Silian_engine) as Silian_session:
+        Silian_query = Silian_select(Product).where(Product.id == Silian_id)
+        if Silian_verified:
+            Silian_query = Silian_query.where(Product.isVerified == True)
+        return Silian_session.exec(Silian_query).first()
 
-
-def get_all_products() -> Sequence[Product]:
-    with Session(engine) as session:
-        return session.exec(select(Product)).all()
-
-
-def get_product_by_id(id: int, verified: bool) -> Union[Product, None]:
-    with Session(engine) as session:
-        query = select(Product).where(Product.id == id)
-        if verified:
-            query = query.where(Product.isVerified == True)
-        return session.exec(query).first()
-
-
-def change_product(request: ProductChangeRequest) -> bool:
+def change_product(Silian_request: ProductChangeRequest) -> bool:
     try:
-        with Session(engine) as session:
-            db_product = session.get(Product, request.id)
-            if db_product:
-                db_product.isVerified = request.isVerified
-                db_product.stock = request.stock
-                db_product.sales = request.sales
-                session.commit()
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_db_product = Silian_session.get(Product, Silian_request.id)
+            if Silian_db_product:
+                Silian_db_product.isVerified = Silian_request.isVerified
+                Silian_db_product.stock = Silian_request.stock
+                Silian_db_product.sales = Silian_request.sales
+                Silian_session.commit()
                 return True
             return False
     except Exception:
         return False
 
+def get_user_by_id(Silian_id: int) -> Silian_Union[User, None]:
+    with Silian_Session(Silian_engine) as Silian_session:
+        return Silian_session.exec(Silian_select(User).where(User.id == Silian_id)).first()
 
-def get_user_by_id(id: int) -> Union[User, None]:
-    with Session(engine) as session:
-        return session.exec(select(User).where(User.id == id)).first()
-
-
-def remove_product_type_by_id(id: int) -> bool:
+def remove_product_type_by_id(Silian_id: int) -> bool:
     try:
-        with Session(engine) as session:
-            product_type = session.exec(
-                select(ProductType).where(ProductType.id == id)
-            ).first()
-            session.delete(product_type)
-            session.commit()
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_product_type = Silian_session.exec(Silian_select(ProductType).where(ProductType.id == Silian_id)).first()
+            Silian_session.delete(Silian_product_type)
+            Silian_session.commit()
             return True
     except Exception:
         return False
 
-
-def create_product_type(product_type: ProductType) -> bool:
+def create_product_type(Silian_product_type: ProductType) -> bool:
     try:
-        with Session(engine) as session:
-            session.add(product_type)
-            session.commit()
-            return True
-    except Exception:
-        return False
-    
-def create_trade(trade: Trade) -> bool:
-    try:
-        with Session(engine) as session:
-            session.add(trade)
-            session.commit()
-            session.refresh(trade)
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_session.add(Silian_product_type)
+            Silian_session.commit()
             return True
     except Exception:
         return False
 
-def get_trade_by_id(id: int) -> Union[Trade, None]:
-    with Session(engine) as session:
-        return session.exec(select(Trade).where(Trade.id == id)).first()
-    
-def change_trade(request: TradeChangeRequest) -> bool:
+def create_trade(Silian_trade: Trade) -> bool:
     try:
-        with Session(engine) as session:
-            db_trade = session.get(Trade, request.id)
-            if db_trade:
-                db_trade.status = request.status
-                session.commit()
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_session.add(Silian_trade)
+            Silian_session.commit()
+            Silian_session.refresh(Silian_trade)
+            return True
+    except Exception:
+        return False
+
+def get_trade_by_id(Silian_id: int) -> Silian_Union[Trade, None]:
+    with Silian_Session(Silian_engine) as Silian_session:
+        return Silian_session.exec(Silian_select(Trade).where(Trade.id == Silian_id)).first()
+
+def change_trade(Silian_request: TradeChangeRequest) -> bool:
+    try:
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_db_trade = Silian_session.get(Trade, Silian_request.id)
+            if Silian_db_trade:
+                Silian_db_trade.status = Silian_request.status
+                Silian_session.commit()
                 return True
             return False
     except Exception:
         return False
-    
-def change_product_type(request: ProductTypeChangeRequest) -> bool:
+
+def change_product_type(Silian_request: ProductTypeChangeRequest) -> bool:
     try:
-        with Session(engine) as session:
-            db_trade = session.get(ProductType, request.id)
-            if db_trade:
-                db_trade.type = request.type
-                session.commit()
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_db_trade = Silian_session.get(ProductType, Silian_request.id)
+            if Silian_db_trade:
+                Silian_db_trade.type = Silian_request.type
+                Silian_session.commit()
                 return True
             return False
     except Exception:
         return False
-    
-def get_product_type_by_id(id: int) -> Union[ProductType, None]:
-    with Session(engine) as session:
-        return session.exec(select(ProductType).where(ProductType.id == id)).first()
-    
 
-def remove_product_by_id(id: int) -> bool:
+def get_product_type_by_id(Silian_id: int) -> Silian_Union[ProductType, None]:
+    with Silian_Session(Silian_engine) as Silian_session:
+        return Silian_session.exec(Silian_select(ProductType).where(ProductType.id == Silian_id)).first()
+
+def remove_product_by_id(Silian_id: int) -> bool:
     try:
-        with Session(engine) as session:
-            product = session.exec(
-                select(Product).where(Product.id == id)
-            ).first()
-            session.delete(product)
-            session.commit()
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_product = Silian_session.exec(Silian_select(Product).where(Product.id == Silian_id)).first()
+            Silian_session.delete(Silian_product)
+            Silian_session.commit()
             return True
     except Exception:
         return False
-    
-def create_log(log: Log) -> bool:
+
+def create_log(Silian_log: Log) -> bool:
     try:
-        with Session(engine) as session:
-            session.add(log)
-            session.commit()
-            session.refresh(log)
+        with Silian_Session(Silian_engine) as Silian_session:
+            Silian_session.add(Silian_log)
+            Silian_session.commit()
+            Silian_session.refresh(Silian_log)
             return True
-    except Exception as e:
-        print(e)
+    except Exception as Silian_e:
+        print(Silian_e)
         return False
-    
-def get_all_users() -> Sequence[User]:
-    with Session(engine) as session:
-        return session.exec(select(User)).all()
-    
-def get_all_logs() -> Sequence[Log]:
-    with Session(engine) as session:
-        return session.exec(select(Log)).all()
+
+def get_all_users() -> Silian_Sequence[User]:
+    with Silian_Session(Silian_engine) as Silian_session:
+        return Silian_session.exec(Silian_select(User)).all()
+
+def get_all_logs() -> Silian_Sequence[Log]:
+    with Silian_Session(Silian_engine) as Silian_session:
+        return Silian_session.exec(Silian_select(Log)).all()
